@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <title>Pixelate Image</title>
+    <style>
+      #pixelated-image {
+        image-rendering: pixelated;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Pixelate Image</h1>
+    <form>
+      <label for="image-input">Select an image:</label>
+      <input type="file" id="image-input">
+    </form>
+    <br>
+    <div>
+      <img id="original-image" src="#" alt="Original Image">
+      <canvas id="pixelated-image"></canvas>
+    </div>
+    <script>
+      const img = document.getElementById('original-image');
+      const canvas = document.getElementById('pixelated-image');
+      const ctx = canvas.getContext('2d');
+      const pixelSize = 8;
+      
+      document.getElementById('image-input').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = () => {
+          img.onload = () => {
+            canvas.width = img.width;
+            canvas.height = img.height;
+            ctx.drawImage(img, 0, 0);
+            canvas.style.imageRendering = 'pixelated';
+
+            for (let y = 0; y < canvas.height; y += pixelSize) {
+              for (let x = 0; x < canvas.width; x += pixelSize) {
+                const imageData = ctx.getImageData(x, y, pixelSize, pixelSize);
+                const data = imageData.data;
+
+                let r = 0, g = 0, b = 0;
+
+                for (let i = 0; i < data.length; i += 4) {
+                  r += data[i];
+                  g += data[i + 1];
+                  b += data[i + 2];
+                }
+
+                r /= pixelSize * pixelSize;
+                g /= pixelSize * pixelSize;
+                b /= pixelSize * pixelSize;
+
+                ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
+                ctx.fillRect(x, y, pixelSize, pixelSize);
+              }
+            }
+          };
+          img.src = reader.result;
+        };
+      });
+    </script>
+  </body>
+</html>
